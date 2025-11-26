@@ -143,7 +143,7 @@ public class RemoteIndexMetadataManager extends AbstractRemoteWritableEntityMana
         ActionListener<ClusterMetadataManifest.UploadedMetadata> listener
     ) {
         return ActionListener.wrap(
-            resp -> listener.onResponse(remoteEntity.getUploadedMetadata()),
+            resp -> listener.onResponse((ClusterMetadataManifest.UploadedMetadata) remoteEntity.getUploadedMetadata()),
             ex -> listener.onFailure(new RemoteStateTransferException("Upload failed for " + component, remoteEntity, ex))
         );
     }

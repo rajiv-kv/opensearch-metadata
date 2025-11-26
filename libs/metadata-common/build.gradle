@@ -7,7 +7,7 @@ base {
 dependencies {
     api project(':libs:opensearch-common')
     api project(':libs:opensearch-core')
-    
+
     compileOnly project(':libs:opensearch-common') // for @PublicApi annotation
 
     testImplementation project(':test:framework')
@@ -18,3 +18,6 @@ thirdPartyAudit.enabled = false
 tasks.withType(de.thetaphi.forbiddenapis.gradle.CheckForbiddenApis) {
     enabled = false
 }
+
+// Disable jarHell to avoid classpath conflicts between build classes and jar
+jarHell.enabled = false

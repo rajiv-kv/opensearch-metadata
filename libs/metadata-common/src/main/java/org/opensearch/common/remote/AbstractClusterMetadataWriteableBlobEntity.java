@@ -10,7 +10,6 @@ package org.opensearch.common.remote;
 
 import org.opensearch.core.compress.Compressor;
 import org.opensearch.core.xcontent.NamedXContentRegistry;
-import org.opensearch.gateway.remote.ClusterMetadataManifest.UploadedMetadata;
 
 /**
  * An extension of {@link RemoteWriteableEntity} class which caters to the use case of writing to and reading from a blob storage

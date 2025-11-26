@@ -1170,20 +1170,8 @@ public class ClusterMetadataManifest implements Writeable, ToXContentFragment {
     /**
      * Interface representing uploaded metadata
      */
-    public interface UploadedMetadata {
-        /**
-         * Gets the component or part of the system this upload belongs to.
-         *
-         * @return A string identifying the component
-         */
-        String getComponent();
-
-        /**
-         * Gets the name of the file that was uploaded
-         *
-         * @return The name of the uploaded file as a string
-         */
-        String getUploadedFilename();
+    public interface UploadedMetadata extends org.opensearch.common.remote.UploadedMetadata {
+        // Inherits getComponent() and getUploadedFilename() from parent interface
     }
 
     /**
