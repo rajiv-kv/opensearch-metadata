@@ -277,6 +277,10 @@ if (project != rootProject) {
     it.executable = Jvm.current().getJavaExecutable()
   }
 
+  jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+  }
+
   /*
    * We already configure publication and we don't need or want this one that
    * comes from the java-gradle-plugin.
