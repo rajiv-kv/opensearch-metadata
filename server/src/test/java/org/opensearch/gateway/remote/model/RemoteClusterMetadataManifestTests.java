@@ -206,7 +206,7 @@ public class RemoteClusterMetadataManifestTests extends OpenSearchTestCase {
         assertThrows(AssertionError.class, remoteObjectForUpload::getUploadedMetadata);
 
         try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-            remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH));
+            remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH).buildAsString());
             UploadedMetadata uploadedMetadata = remoteObjectForUpload.getUploadedMetadata();
             assertThat(uploadedMetadata.getComponent(), is(MANIFEST));
             assertThat(uploadedMetadata.getUploadedFilename(), is(remoteObjectForUpload.getFullBlobName()));
@@ -222,7 +222,7 @@ public class RemoteClusterMetadataManifestTests extends OpenSearchTestCase {
             namedXContentRegistry
         );
         try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath());
+            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath().buildAsString());
             assertThat(inputStream.available(), greaterThan(0));
             ClusterMetadataManifest readManifest = remoteObjectForUpload.deserialize(inputStream);
             assertThat(readManifest, is(manifest));

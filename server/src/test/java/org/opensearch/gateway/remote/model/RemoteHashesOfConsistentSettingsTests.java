@@ -163,7 +163,7 @@ public class RemoteHashesOfConsistentSettingsTests extends OpenSearchTestCase {
             compressor
         );
         assertThrows(AssertionError.class, remoteObjectForUpload::getUploadedMetadata);
-        remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH));
+        remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH).buildAsString());
         ClusterMetadataManifest.UploadedMetadata uploadedMetadata = remoteObjectForUpload.getUploadedMetadata();
         assertEquals(uploadedMetadata.getComponent(), HASHES_OF_CONSISTENT_SETTINGS);
         assertEquals(uploadedMetadata.getUploadedFilename(), remoteObjectForUpload.getFullBlobName());
@@ -178,7 +178,7 @@ public class RemoteHashesOfConsistentSettingsTests extends OpenSearchTestCase {
             compressor
         );
         try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath());
+            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath().buildAsString());
             assertTrue(inputStream.available() > 0);
             DiffableStringMap readHashesOfConsistentSettings = remoteObjectForUpload.deserialize(inputStream);
             assertEquals(hashesOfConsistentSettings.entrySet(), readHashesOfConsistentSettings.entrySet());

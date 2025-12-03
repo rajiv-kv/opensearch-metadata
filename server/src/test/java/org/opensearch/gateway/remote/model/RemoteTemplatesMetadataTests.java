@@ -203,7 +203,7 @@ public class RemoteTemplatesMetadataTests extends OpenSearchTestCase {
         assertThrows(AssertionError.class, remoteObjectForUpload::getUploadedMetadata);
 
         try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-            remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH));
+            remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH).buildAsString());
             UploadedMetadata uploadedMetadata = remoteObjectForUpload.getUploadedMetadata();
             assertThat(uploadedMetadata.getComponent(), is(RemoteTemplatesMetadata.TEMPLATES_METADATA));
             assertThat(uploadedMetadata.getUploadedFilename(), is(remoteObjectForUpload.getFullBlobName()));
@@ -220,7 +220,7 @@ public class RemoteTemplatesMetadataTests extends OpenSearchTestCase {
             namedXContentRegistry
         );
         try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath());
+            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath().buildAsString());
             assertThat(inputStream.available(), greaterThan(0));
             TemplatesMetadata readsettings = remoteObjectForUpload.deserialize(inputStream);
             assertThat(readsettings, is(settings));

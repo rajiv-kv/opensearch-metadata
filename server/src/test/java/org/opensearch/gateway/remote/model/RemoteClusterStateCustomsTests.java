@@ -211,7 +211,7 @@ public class RemoteClusterStateCustomsTests extends OpenSearchTestCase {
         assertThrows(AssertionError.class, remoteObjectForUpload::getUploadedMetadata);
 
         try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-            remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH));
+            remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH).buildAsString());
             UploadedMetadata uploadedMetadata = remoteObjectForUpload.getUploadedMetadata();
             String expectedPrefix = String.join(CUSTOM_DELIMITER, CLUSTER_STATE_CUSTOM, "test-custom");
             assertThat(uploadedMetadata.getComponent(), is(expectedPrefix));
@@ -230,7 +230,7 @@ public class RemoteClusterStateCustomsTests extends OpenSearchTestCase {
             namedWriteableRegistry
         );
         try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath());
+            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath().buildAsString());
             assertThat(inputStream.available(), greaterThan(0));
             Custom readClusterStateCustoms = remoteObjectForUpload.deserialize(inputStream);
             assertThat(readClusterStateCustoms, is(clusterStateCustoms));

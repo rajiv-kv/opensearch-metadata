@@ -39,4 +39,8 @@ public abstract class AbstractClusterMetadataWriteableBlobEntity<T> extends Remo
     public NamedXContentRegistry getNamedXContentRegistry() {
         return namedXContentRegistry;
     }
+
+    public String getPrefixedPath(String blobPath) {
+        return blobPath;
+    }
 }

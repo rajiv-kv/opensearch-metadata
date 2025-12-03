@@ -219,7 +219,7 @@ public class RemoteIndexRoutingTableDiffTests extends OpenSearchTestCase {
             STATE_VERSION
         );
 
-        remoteDiffForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH));
+        remoteDiffForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH).buildAsString());
         ClusterMetadataManifest.UploadedMetadata uploadedMetadataAttribute = remoteDiffForUpload.getUploadedMetadata();
         assertEquals(ROUTING_TABLE_DIFF_FILE, uploadedMetadataAttribute.getComponent());
     }

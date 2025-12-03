@@ -114,7 +114,7 @@ public class RemoteClusterBlocksTests extends OpenSearchTestCase {
         ClusterBlocks clusterBlocks = randomClusterBlocks();
         RemoteClusterBlocks remoteObjectForUpload = new RemoteClusterBlocks(clusterBlocks, METADATA_VERSION, clusterUUID, compressor);
         assertThrows(AssertionError.class, remoteObjectForUpload::getUploadedMetadata);
-        remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH));
+        remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH).buildAsString());
         ClusterMetadataManifest.UploadedMetadata uploadedMetadata = remoteObjectForUpload.getUploadedMetadata();
         assertEquals(uploadedMetadata.getComponent(), CLUSTER_BLOCKS);
         assertEquals(uploadedMetadata.getUploadedFilename(), remoteObjectForUpload.getFullBlobName());
@@ -124,7 +124,7 @@ public class RemoteClusterBlocksTests extends OpenSearchTestCase {
         ClusterBlocks clusterBlocks = randomClusterBlocks();
         RemoteClusterBlocks remoteObjectForUpload = new RemoteClusterBlocks(clusterBlocks, METADATA_VERSION, clusterUUID, compressor);
         try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath());
+            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath().buildAsString());
             assertTrue(inputStream.available() > 0);
             ClusterBlocks readClusterBlocks = remoteObjectForUpload.deserialize(inputStream);
             assertEquals(clusterBlocks.global(), readClusterBlocks.global());

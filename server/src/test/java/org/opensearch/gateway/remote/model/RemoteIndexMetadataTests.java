@@ -206,7 +206,7 @@ public class RemoteIndexMetadataTests extends OpenSearchTestCase {
             null
         );
         assertThrows(AssertionError.class, remoteObjectForUpload::getUploadedMetadata);
-        remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH));
+        remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH).buildAsString());
         UploadedMetadata uploadedMetadata = remoteObjectForUpload.getUploadedMetadata();
         assertEquals(uploadedMetadata.getUploadedFilename(), remoteObjectForUpload.getFullBlobName());
     }
@@ -243,8 +243,8 @@ public class RemoteIndexMetadataTests extends OpenSearchTestCase {
         );
         String testPath = "test-path";
         String expectedPath = fixedPrefix + "410100110100101/test-path/index-uuid/";
-        BlobPath prefixedPath = remoteObjectForUpload.getPrefixedPath(BlobPath.cleanPath().add(testPath));
-        assertThat(prefixedPath.buildAsString(), is(expectedPath));
+        String prefixedPath = remoteObjectForUpload.getPrefixedPath(testPath);
+        assertThat(prefixedPath, is(expectedPath));
 
     }
 

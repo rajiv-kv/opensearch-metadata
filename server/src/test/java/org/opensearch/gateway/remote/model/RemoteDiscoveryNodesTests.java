@@ -121,7 +121,7 @@ public class RemoteDiscoveryNodesTests extends OpenSearchTestCase {
         DiscoveryNodes nodes = getDiscoveryNodes();
         RemoteDiscoveryNodes remoteObjectForUpload = new RemoteDiscoveryNodes(nodes, METADATA_VERSION, clusterUUID, compressor);
         assertThrows(AssertionError.class, remoteObjectForUpload::getUploadedMetadata);
-        remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH));
+        remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH).buildAsString());
         ClusterMetadataManifest.UploadedMetadata uploadedMetadata = remoteObjectForUpload.getUploadedMetadata();
         assertEquals(uploadedMetadata.getComponent(), DISCOVERY_NODES);
         assertEquals(uploadedMetadata.getUploadedFilename(), remoteObjectForUpload.getFullBlobName());
@@ -131,7 +131,7 @@ public class RemoteDiscoveryNodesTests extends OpenSearchTestCase {
         DiscoveryNodes nodes = getDiscoveryNodes();
         RemoteDiscoveryNodes remoteObjectForUpload = new RemoteDiscoveryNodes(nodes, METADATA_VERSION, clusterUUID, compressor);
         try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath());
+            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath().buildAsString());
             assertTrue(inputStream.available() > 0);
             DiscoveryNodes readDiscoveryNodes = remoteObjectForUpload.deserialize(inputStream);
             assertEquals(nodes.getSize(), readDiscoveryNodes.getSize());

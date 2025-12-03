@@ -220,7 +220,7 @@ public class RemoteCustomMetadataTests extends OpenSearchTestCase {
         assertThrows(AssertionError.class, remoteObjectForUpload::getUploadedMetadata);
 
         try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-            remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH));
+            remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH).buildAsString());
             UploadedMetadata uploadedMetadata = remoteObjectForUpload.getUploadedMetadata();
             String expectedPrefix = CUSTOM_METADATA + CUSTOM_DELIMITER + CUSTOM_TYPE;
             assertThat(uploadedMetadata.getComponent(), is(expectedPrefix));
@@ -248,7 +248,7 @@ public class RemoteCustomMetadataTests extends OpenSearchTestCase {
             customWritableRegistry()
         );
         try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath());
+            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath().buildAsString());
             assertThat(inputStream.available(), greaterThan(0));
             Custom readCustomMetadata = remoteObjectForUpload.deserialize(inputStream);
             assertThat(readCustomMetadata, is(objectToUpload));

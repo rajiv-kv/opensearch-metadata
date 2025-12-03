@@ -170,7 +170,7 @@ public class RemoteTransientSettingsMetadataTests extends OpenSearchTestCase {
         assertThrows(AssertionError.class, remoteObjectForUpload::getUploadedMetadata);
 
         try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-            remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH));
+            remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH).buildAsString());
             ClusterMetadataManifest.UploadedMetadata uploadedMetadata = remoteObjectForUpload.getUploadedMetadata();
             assertEquals(uploadedMetadata.getComponent(), TRANSIENT_SETTING_METADATA);
             assertEquals(uploadedMetadata.getUploadedFilename(), remoteObjectForUpload.getFullBlobName());
@@ -187,7 +187,7 @@ public class RemoteTransientSettingsMetadataTests extends OpenSearchTestCase {
             namedXContentRegistry
         );
         try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath());
+            remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath().buildAsString());
             assertTrue(inputStream.available() > 0);
             Settings readsettings = remoteObjectForUpload.deserialize(inputStream);
             assertEquals(readsettings, settings);

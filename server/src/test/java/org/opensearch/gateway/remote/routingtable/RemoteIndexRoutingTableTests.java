@@ -270,7 +270,7 @@ public class RemoteIndexRoutingTableTests extends OpenSearchTestCase {
             assertThrows(AssertionError.class, remoteObjectForUpload::getUploadedMetadata);
 
             try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-                remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH));
+                remoteObjectForUpload.setFullBlobName(new BlobPath().add(TEST_BLOB_PATH).buildAsString());
                 ClusterMetadataManifest.UploadedMetadata uploadedMetadata = remoteObjectForUpload.getUploadedMetadata();
                 String expectedPrefix = INDEX_ROUTING_METADATA_PREFIX + indexRoutingTable.getIndex().getName();
                 assertThat(uploadedMetadata.getComponent(), is(expectedPrefix));
@@ -308,7 +308,7 @@ public class RemoteIndexRoutingTableTests extends OpenSearchTestCase {
             assertThrows(AssertionError.class, remoteObjectForUpload::getUploadedMetadata);
 
             try (InputStream inputStream = remoteObjectForUpload.serialize()) {
-                remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath());
+                remoteObjectForUpload.setFullBlobName(BlobPath.cleanPath().buildAsString());
                 assertThat(inputStream.available(), greaterThan(0));
                 IndexRoutingTable readIndexRoutingTable = remoteObjectForUpload.deserialize(inputStream);
                 assertEquals(readIndexRoutingTable, indexRoutingTable);
