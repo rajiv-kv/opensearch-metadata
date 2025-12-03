@@ -591,7 +591,7 @@ public class CoordinationStateTests extends OpenSearchTestCase {
         assertThat(publishResponse.getTerm(), equalTo(state2.term()));
         assertThat(publishResponse.getVersion(), equalTo(state2.version()));
         assertThat(cs1.getLastAcceptedState(), equalTo(state2));
-        assertThat(value(cs1.getLastAcceptedState()), equalTo(13L));
+        assertThat(value((ClusterState) cs1.getLastAcceptedState()), equalTo(13L));
         ClusterState state3 = clusterState(
             startJoinRequest1.getTerm(),
             randomLongBetween(state2.getVersion() + 1, 20),
@@ -1141,7 +1141,8 @@ public class CoordinationStateTests extends OpenSearchTestCase {
         coordinationState.handleCommit(applyCommitRequest);
         verifyNoInteractions(remoteClusterStateService);
         assertTrue(
-            persistedStateRegistry.getPersistedState(PersistedStateType.REMOTE).getLastAcceptedState().metadata().clusterUUIDCommitted()
+            ((ClusterState) persistedStateRegistry.getPersistedState(PersistedStateType.REMOTE).getLastAcceptedState()).metadata()
+                .clusterUUIDCommitted()
         );
         assertTrue(persistedStateRegistry.getPersistedState(PersistedStateType.REMOTE).getLastAcceptedManifest().isCommitted());
         assertEquals(coordinationState.getLastCommittedConfiguration(), newConfig);

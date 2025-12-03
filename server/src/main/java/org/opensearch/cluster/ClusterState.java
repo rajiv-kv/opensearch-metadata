@@ -37,6 +37,7 @@ import org.opensearch.cluster.block.ClusterBlocks;
 import org.opensearch.cluster.coordination.CoordinationMetadata;
 import org.opensearch.cluster.coordination.CoordinationMetadata.VotingConfigExclusion;
 import org.opensearch.cluster.coordination.CoordinationMetadata.VotingConfiguration;
+import org.opensearch.cluster.coordination.CoordinationStateInterface;
 import org.opensearch.cluster.metadata.IndexMetadata;
 import org.opensearch.cluster.metadata.Metadata;
 import org.opensearch.cluster.node.DiscoveryNode;
@@ -101,7 +102,7 @@ import static org.opensearch.cluster.coordination.Coordinator.ZEN1_BWC_TERM;
  * @opensearch.api
  */
 @PublicApi(since = "1.0.0")
-public class ClusterState implements ToXContentFragment, Diffable<ClusterState> {
+public class ClusterState implements ToXContentFragment, Diffable<ClusterState>, CoordinationStateInterface.CoordinationData {
 
     public static final ClusterState EMPTY_STATE = builder(ClusterName.CLUSTER_NAME_SETTING.getDefault(Settings.EMPTY)).build();
 
@@ -251,8 +252,18 @@ public class ClusterState implements ToXContentFragment, Diffable<ClusterState> 
         return this.stateUUID;
     }
 
+    @Override
+    public boolean clusterUUIDCommitted() {
+        return metadata.clusterUUIDCommitted();
+    }
+
     public DiscoveryNodes nodes() {
         return this.nodes;
+    }
+
+    @Override
+    public String clusterUUID() {
+        return this.metadata().clusterUUID();
     }
 
     public DiscoveryNodes getNodes() {

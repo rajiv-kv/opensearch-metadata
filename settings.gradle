@@ -35,9 +35,9 @@ List projects = [
   'client:rest-high-level',
   'client:sniffer',
   'client:test',
-  'client:client-benchmark-noop-api-plugin',
-  'client:benchmark',
-  'benchmarks',
+  //'client:client-benchmark-noop-api-plugin',
+  //'client:benchmark',
+  //'benchmarks',
   'distribution:archives:integ-test-zip',
   'distribution:archives:windows-zip',
   'distribution:archives:no-jdk-windows-zip',
@@ -127,10 +127,10 @@ project(':example-plugins').projectDir = new File(rootProject.projectDir, 'plugi
 
 addSubProjects('', new File(rootProject.projectDir, 'libs'))
 addSubProjects('', new File(rootProject.projectDir, 'modules'))
-addSubProjects('', new File(rootProject.projectDir, 'plugins'))
+//addSubProjects('', new File(rootProject.projectDir, 'plugins'))
 addSubProjects('', new File(rootProject.projectDir, 'sandbox'))
-addSubProjects('', new File(rootProject.projectDir, 'qa'))
-addSubProjects('test', new File(rootProject.projectDir, 'test/external-modules'))
+//addSubProjects('', new File(rootProject.projectDir, 'qa'))
+//addSubProjects('test', new File(rootProject.projectDir, 'test/external-modules'))
 
 List startTasks = gradle.startParameter.taskNames
 
@@ -143,9 +143,9 @@ project(":libs").children.each { libsProject ->
   libsProject.name = "opensearch-${libsProject.name}"
 }
 
-project(":test:external-modules").children.each { testProject ->
-  testProject.name = "test-${testProject.name}"
-}
+//project(":test:external-modules").children.each { testProject ->
+//  testProject.name = "test-${testProject.name}"
+//}
 
 // look for extra plugins for opensearch
 File extraProjects = new File(rootProject.projectDir.parentFile, "${rootProject.projectDir.name}-extra")

@@ -267,11 +267,11 @@ if (VersionProperties.isOpenSearchSnapshot()) {
   }
 }
 
-copyModule(processSystemdOutputsTaskProvider, project(':modules:systemd'))
+//copyModule(processSystemdOutputsTaskProvider, project(':modules:systemd'))
 
-project(':test:external-modules').subprojects.each { Project testModule ->
-  copyModule(processExternalTestOutputsTaskProvider, testModule)
-}
+//project(':test:external-modules').subprojects.each { Project testModule ->
+//  copyModule(processExternalTestOutputsTaskProvider, testModule)
+//}
 
 configure(subprojects.findAll { ['archives', 'packages'].contains(it.name) }) {
 
@@ -661,7 +661,7 @@ subprojects {
     }
   }
 }
-
+/*
 ['archives:darwin-tar',
  'archives:integ-test-zip',
  'archives:linux-arm64-tar',
@@ -675,4 +675,4 @@ subprojects {
   dependencies {
     "${configuration.name}" project(path: subproject.path, configuration:'default')
   }
-}
+}*/

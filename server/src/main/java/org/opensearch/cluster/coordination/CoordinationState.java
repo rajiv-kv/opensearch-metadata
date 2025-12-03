@@ -61,7 +61,7 @@ import static org.opensearch.node.remotestore.RemoteStoreNodeAttribute.isRemoteS
  *
  * @opensearch.internal
  */
-public class CoordinationState {
+public class CoordinationState implements CoordinationStateInterface {
 
     private static final Logger logger = LogManager.getLogger(CoordinationState.class);
 
@@ -105,34 +105,41 @@ public class CoordinationState {
         this.isRemoteStateEnabled = isRemoteStoreClusterStateEnabled(settings);
     }
 
+    @Override
     public long getCurrentTerm() {
         return persistedStateRegistry.getPersistedState(PersistedStateType.LOCAL).getCurrentTerm();
     }
 
-    public ClusterState getLastAcceptedState() {
+    @Override
+    public CoordinationData getLastAcceptedState() {
         return persistedStateRegistry.getPersistedState(PersistedStateType.LOCAL).getLastAcceptedState();
     }
 
+    @Override
     public long getLastAcceptedTerm() {
         return getLastAcceptedState().term();
     }
 
+    @Override
     public long getLastAcceptedVersion() {
         return getLastAcceptedState().version();
     }
 
     private long getLastAcceptedVersionOrMetadataVersion() {
-        return getLastAcceptedState().getVersionOrMetadataVersion();
+        return getLastAcceptedState().version();
     }
 
+    @Override
     public VotingConfiguration getLastCommittedConfiguration() {
         return getLastAcceptedState().getLastCommittedConfiguration();
     }
 
+    @Override
     public VotingConfiguration getLastAcceptedConfiguration() {
         return getLastAcceptedState().getLastAcceptedConfiguration();
     }
 
+    @Override
     public long getLastPublishedVersion() {
         return lastPublishedVersion;
     }
@@ -171,13 +178,13 @@ public class CoordinationState {
     }
 
     /**
-     * Used to bootstrap a cluster by injecting the initial state and configuration.
-     *
-     * @param initialState The initial state to use. Must have term 0, version equal to the last-accepted version, and non-empty
-     *                     configurations.
-     * @throws CoordinationStateRejectedException if the arguments were incompatible with the current state of this object.
-     */
-    public void setInitialState(ClusterState initialState) {
+    * Used to bootstrap a cluster by injecting the initial state and configuration.
+    *
+    * @param initialState The initial state to use. Must have term 0, version equal to the last-accepted version, and non-empty
+    *                     configurations.
+    * @throws CoordinationStateRejectedException if the arguments were incompatible with the current state of this object.
+    */
+    public void setInitialState(CoordinationData initialState) {
 
         final VotingConfiguration lastAcceptedConfiguration = getLastAcceptedConfiguration();
         if (lastAcceptedConfiguration.isEmpty() == false) {
@@ -345,7 +352,7 @@ public class CoordinationState {
      * @return A PublishRequest to publish the given cluster state
      * @throws CoordinationStateRejectedException if the arguments were incompatible with the current state of this object.
      */
-    public PublishRequest handleClientValue(ClusterState clusterState) {
+    public PublishRequest handleClientValue(CoordinationData clusterState) {
         if (electionWon == false) {
             logger.debug("handleClientValue: ignored request as election not won");
             throw new CoordinationStateRejectedException("election not won");
@@ -414,7 +421,7 @@ public class CoordinationState {
      * @throws CoordinationStateRejectedException if the arguments were incompatible with the current state of this object.
      */
     public PublishResponse handlePublishRequest(PublishRequest publishRequest) {
-        final ClusterState clusterState = publishRequest.getAcceptedState();
+        final CoordinationData clusterState = publishRequest.getAcceptedState();
         if (clusterState.term() != getCurrentTerm()) {
             logger.debug(
                 "handlePublishRequest: ignored publish request due to term mismatch (expected: [{}], actual: [{}])",
@@ -616,7 +623,7 @@ public class CoordinationState {
 
     private boolean shouldUpdateRemotePersistedState(PublishRequest publishRequest) {
         return persistedStateRegistry.getPersistedState(PersistedStateType.REMOTE) != null
-            && publishRequest.getAcceptedState().getNodes().isLocalNodeElectedClusterManager() == false;
+            && publishRequest.getAcceptedState().nodes().isLocalNodeElectedClusterManager() == false;
     }
 
     private void updateRemotePersistedStateOnPublishRequest(PublishRequest publishRequest) {
@@ -635,7 +642,7 @@ public class CoordinationState {
         return persistedStateRegistry.getPersistedState(PersistedStateType.REMOTE) != null
             && persistedStateRegistry.getPersistedState(PersistedStateType.LOCAL)
                 .getLastAcceptedState()
-                .getNodes()
+                .nodes()
                 .isLocalNodeElectedClusterManager() == false
             && persistedStateRegistry.getPersistedState(PersistedStateType.REMOTE).getLastAcceptedState() != null
             && persistedStateRegistry.getPersistedState(PersistedStateType.REMOTE).getLastAcceptedManifest() != null;
@@ -646,7 +653,7 @@ public class CoordinationState {
      *
      * @opensearch.internal
      */
-    public interface PersistedState extends Closeable {
+    public interface PersistedState<T extends CoordinationData> extends Closeable {
 
         /**
          * Returns the current term
@@ -656,7 +663,7 @@ public class CoordinationState {
         /**
          * Returns the last accepted cluster state
          */
-        ClusterState getLastAcceptedState();
+        T getLastAcceptedState();
 
         /**
          * Sets a new current term.
@@ -670,7 +677,7 @@ public class CoordinationState {
          * After a successful call to this method, {@link #getLastAcceptedState()} should return the last cluster state that was set.
          * The value returned by {@link #getCurrentTerm()} should not be influenced by calls to this method.
          */
-        void setLastAcceptedState(ClusterState clusterState);
+        void setLastAcceptedState(T clusterState);
 
         /**
          * Returns the stats for the persistence layer for {@link CoordinationState}.
@@ -701,7 +708,7 @@ public class CoordinationState {
          * marked as committed.
          */
         default void markLastAcceptedStateAsCommitted() {
-            final ClusterState lastAcceptedState = getLastAcceptedState();
+            final ClusterState lastAcceptedState = (ClusterState) getLastAcceptedState();
             Metadata.Builder metadataBuilder = commitVotingConfiguration(lastAcceptedState);
             // if we receive a commit from a Zen1 cluster-manager that has not recovered its state yet,
             // the cluster uuid might not been known yet.
@@ -723,7 +730,7 @@ public class CoordinationState {
                 }
             }
             if (metadataBuilder != null) {
-                setLastAcceptedState(ClusterState.builder(lastAcceptedState).metadata(metadataBuilder).build());
+                setLastAcceptedState((T) ClusterState.builder(lastAcceptedState).metadata(metadataBuilder).build());
             }
         }
 

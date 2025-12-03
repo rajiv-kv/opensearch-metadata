@@ -31,8 +31,6 @@
 
 package org.opensearch.cluster.coordination;
 
-import org.opensearch.cluster.ClusterState;
-
 import java.util.Objects;
 
 /**
@@ -43,13 +41,13 @@ import java.util.Objects;
  */
 public class PublishRequest {
 
-    private final ClusterState acceptedState;
+    private final CoordinationStateInterface.CoordinationData acceptedState;
 
-    public PublishRequest(ClusterState acceptedState) {
+    public PublishRequest(CoordinationStateInterface.CoordinationData acceptedState) {
         this.acceptedState = acceptedState;
     }
 
-    public ClusterState getAcceptedState() {
+    public CoordinationStateInterface.CoordinationData getAcceptedState() {
         return acceptedState;
     }
 

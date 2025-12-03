@@ -38,7 +38,7 @@ import org.opensearch.cluster.ClusterState;
  *
  * @opensearch.internal
  */
-public class InMemoryPersistedState implements CoordinationState.PersistedState {
+public class InMemoryPersistedState implements CoordinationState.PersistedState<ClusterState> {
 
     private long currentTerm;
     private ClusterState acceptedState;

@@ -55,7 +55,7 @@ public class RemoteWriteableEntityBlobStore<T, U extends RemoteWriteableBlobEnti
         try {
             try (InputStream inputStream = entity.serialize()) {
                 BlobPath blobPath = getBlobPathForUpload(entity);
-                entity.setFullBlobName(blobPath);
+                entity.setFullBlobName(blobPath.buildAsString());
                 transferService.uploadBlob(
                     inputStream,
                     getBlobPathForUpload(entity),
@@ -102,7 +102,7 @@ public class RemoteWriteableEntityBlobStore<T, U extends RemoteWriteableBlobEnti
         for (String token : obj.getBlobPathParameters().getPathTokens()) {
             blobPath = blobPath.add(token);
         }
-        return obj.getPrefixedPath(blobPath);
+        return blobPath;
     }
 
     public BlobPath getBlobPathForDownload(final RemoteWriteableBlobEntity<T> obj) {

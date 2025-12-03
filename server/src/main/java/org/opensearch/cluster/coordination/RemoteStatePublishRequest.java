@@ -21,7 +21,7 @@ import java.util.Objects;
 public class RemoteStatePublishRequest extends PublishRequest {
     private final ClusterMetadataManifest manifest;
 
-    public RemoteStatePublishRequest(ClusterState acceptedState, ClusterMetadataManifest acceptedManifest) {
+    public RemoteStatePublishRequest(CoordinationStateInterface.CoordinationData acceptedState, ClusterMetadataManifest acceptedManifest) {
         super(acceptedState);
         this.manifest = acceptedManifest;
     }

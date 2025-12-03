@@ -37,7 +37,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.message.ParameterizedMessage;
 import org.opensearch.OpenSearchException;
-import org.opensearch.cluster.ClusterState;
 import org.opensearch.cluster.coordination.ClusterStatePublisher.AckListener;
 import org.opensearch.cluster.node.DiscoveryNode;
 import org.opensearch.common.unit.TimeValue;
@@ -77,15 +76,15 @@ public abstract class Publication {
         this.currentTimeSupplier = currentTimeSupplier;
         startTime = currentTimeSupplier.getAsLong();
         applyCommitRequest = Optional.empty();
-        publicationTargets = new ArrayList<>(publishRequest.getAcceptedState().getNodes().getNodes().size());
+        publicationTargets = new ArrayList<>(publishRequest.getAcceptedState().nodes().getNodes().size());
         publishRequest.getAcceptedState()
-            .getNodes()
+            .nodes()
             .clusterManagersFirstStream()
             .forEach(n -> publicationTargets.add(new PublicationTarget(n)));
     }
 
     public void start(Set<DiscoveryNode> faultyNodes) {
-        logger.debug("publishing version {} to {}", publishRequest.getAcceptedState().getVersion(), publicationTargets);
+        logger.debug("publishing version {} to {}", publishRequest.getAcceptedState().version(), publicationTargets);
 
         for (final DiscoveryNode faultyNode : faultyNodes) {
             onFaultyNode(faultyNode);
@@ -167,7 +166,7 @@ public abstract class Publication {
     }
 
     // For assertions
-    ClusterState publishedState() {
+    CoordinationStateInterface.CoordinationData publishedState() {
         return publishRequest.getAcceptedState();
     }
 

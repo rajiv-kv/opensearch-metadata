@@ -86,7 +86,7 @@ public class PublicationTransportHandler {
     private final NamedWriteableRegistry namedWriteableRegistry;
     private final Function<PublishRequest, PublishWithJoinResponse> handlePublishRequest;
 
-    private final AtomicReference<ClusterState> lastSeenClusterState = new AtomicReference<>();
+    private final AtomicReference<CoordinationStateInterface.CoordinationData> lastSeenClusterState = new AtomicReference<>();
 
     // the cluster-manager needs the original non-serialized state as the cluster state contains some volatile information that we
     // don't want to be replicated because it's not usable on another node (e.g. UnassignedInfo.unassignedTimeNanos) or
@@ -195,13 +195,14 @@ public class PublicationTransportHandler {
                 lastSeenClusterState.set(incomingState);
                 return response;
             } else {
-                final ClusterState lastSeen = lastSeenClusterState.get();
-                if (lastSeen == null) {
+                final CoordinationStateInterface.CoordinationData coordinationData = lastSeenClusterState.get();
+                if (coordinationData == null) {
                     logger.debug("received diff for but don't have any local cluster state - requesting full state");
                     incompatibleClusterStateDiffReceivedCount.incrementAndGet();
                     throw new IncompatibleClusterStateVersionException("have no local cluster state");
                 } else {
                     try {
+                        final ClusterState lastSeen = (ClusterState) coordinationData;
                         final Diff<ClusterState> diff;
                         // Close stream early to release resources used by the de-compression as early as possible
                         try (StreamInput input = in) {
@@ -223,7 +224,7 @@ public class PublicationTransportHandler {
                         request.bytes().length()
                     );
                     final PublishWithJoinResponse response = acceptState(incomingState, null);
-                    lastSeenClusterState.compareAndSet(lastSeen, incomingState);
+                    lastSeenClusterState.compareAndSet(coordinationData, incomingState);
                     return response;
                 }
             }
@@ -245,7 +246,7 @@ public class PublicationTransportHandler {
             if (manifest == null) {
                 throw new IllegalStateException("Publication failed as manifest was not found for " + request);
             }
-            final ClusterState lastSeen = lastSeenClusterState.get();
+            final CoordinationStateInterface.CoordinationData lastSeen = lastSeenClusterState.get();
             if (lastSeen == null) {
                 logger.debug(() -> "Diff cannot be applied as there is no last cluster state");
                 applyFullState = true;
@@ -288,7 +289,7 @@ public class PublicationTransportHandler {
                 );
                 ClusterState clusterState = remoteClusterStateService.getClusterStateUsingDiff(
                     manifest,
-                    lastSeen,
+                    (ClusterState) lastSeen,
                     transportService.getLocalNode().getId()
                 );
                 compatibleClusterStateDiffReceivedCount.incrementAndGet();
@@ -325,7 +326,7 @@ public class PublicationTransportHandler {
     private PublishWithJoinResponse acceptRemoteStateOnLocalNode(RemotePublishRequest remotePublishRequest) {
         final PublishRequest publishRequest = currentPublishRequestToSelf.get();
         if (publishRequest == null
-            || publishRequest.getAcceptedState().coordinationMetadata().term() != remotePublishRequest.term
+            || publishRequest.getAcceptedState().term() != remotePublishRequest.term
             || publishRequest.getAcceptedState().version() != remotePublishRequest.version) {
             logger.debug(
                 () -> new ParameterizedMessage(

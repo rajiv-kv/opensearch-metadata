@@ -394,6 +394,10 @@ public class Coordinator extends AbstractLifecycleComponent implements Discovery
         }
     }
 
+    public ClusterState getClusterStateFromCoordinationData(CoordinationStateInterface.CoordinationData data) {
+        return (ClusterState) data;
+    }
+
     private void handleApplyCommit(
         ApplyCommitRequest applyCommitRequest,
         Consumer<ClusterState> updateLastSeen,
@@ -403,15 +407,19 @@ public class Coordinator extends AbstractLifecycleComponent implements Discovery
             logger.trace("handleApplyCommit: applying commit {}", applyCommitRequest);
 
             coordinationState.get().handleCommit(applyCommitRequest);
-            final ClusterState committedState = hideStateIfNotRecovered(coordinationState.get().getLastAcceptedState());
+            final ClusterState committedState = hideStateIfNotRecovered(
+                getClusterStateFromCoordinationData(coordinationState.get().getLastAcceptedState())
+            );
             applierState = mode == Mode.CANDIDATE ? clusterStateWithNoClusterManagerBlock(committedState) : committedState;
             clusterApplier.setPreCommitState(applierState);
-            updateLastSeen.accept(coordinationState.get().getLastAcceptedState());
+            updateLastSeen.accept(getClusterStateFromCoordinationData(coordinationState.get().getLastAcceptedState()));
 
             if (applyCommitRequest.getSourceNode().equals(getLocalNode())) {
                 // cluster-manager node applies the committed state at the end of the publication process, not here.
                 applyListener.onResponse(null);
             } else {
+                // only here get the cluster-state
+                // not required to persist the cluster state
                 clusterApplier.onNewClusterState(applyCommitRequest.toString(), () -> applierState, new ClusterApplyListener() {
 
                     @Override
@@ -438,11 +446,7 @@ public class Coordinator extends AbstractLifecycleComponent implements Discovery
 
         synchronized (mutex) {
             final DiscoveryNode sourceNode = publishRequest.getAcceptedState().nodes().getClusterManagerNode();
-            logger.debug(
-                "handlePublishRequest: handling version [{}] from [{}]",
-                publishRequest.getAcceptedState().getVersion(),
-                sourceNode
-            );
+            logger.debug("handlePublishRequest: handling version [{}] from [{}]", publishRequest.getAcceptedState().version(), sourceNode);
 
             if (sourceNode.equals(getLocalNode()) && mode != Mode.LEADER) {
                 // Rare case in which we stood down as leader between starting this publication and receiving it ourselves. The publication
@@ -461,30 +465,31 @@ public class Coordinator extends AbstractLifecycleComponent implements Discovery
                 );
             }
 
-            final ClusterState localState = coordinationState.get().getLastAcceptedState();
+            final CoordinationStateInterface.CoordinationData localState = coordinationState.get().getLastAcceptedState();
 
-            if (localState.metadata().clusterUUIDCommitted()
-                && localState.metadata().clusterUUID().equals(publishRequest.getAcceptedState().metadata().clusterUUID()) == false) {
+            if (localState.clusterUUIDCommitted()
+                && localState.clusterUUID().equals(publishRequest.getAcceptedState().clusterUUID()) == false) {
                 logger.warn(
                     "received cluster state from {} with a different cluster uuid {} than local cluster uuid {}, rejecting",
                     sourceNode,
-                    publishRequest.getAcceptedState().metadata().clusterUUID(),
-                    localState.metadata().clusterUUID()
+                    publishRequest.getAcceptedState().clusterUUID(),
+                    localState.clusterUUID()
                 );
                 throw new CoordinationStateRejectedException(
                     "received cluster state from "
                         + sourceNode
                         + " with a different cluster uuid "
-                        + publishRequest.getAcceptedState().metadata().clusterUUID()
+                        + publishRequest.getAcceptedState().clusterUUID()
                         + " than local cluster uuid "
-                        + localState.metadata().clusterUUID()
+                        + localState.clusterUUID()
                         + ", rejecting"
                 );
             }
 
             if (publishRequest.getAcceptedState().term() > localState.term()) {
                 // only do join validation if we have not accepted state from this cluster manager yet
-                onJoinValidators.forEach(a -> a.accept(getLocalNode(), publishRequest.getAcceptedState()));
+                // TODO : Needs fix
+                onJoinValidators.forEach(a -> a.accept(getLocalNode(), getClusterStateFromCoordinationData(localState)));
             }
 
             ensureTermAtLeast(sourceNode, publishRequest.getAcceptedState().term());
@@ -852,7 +857,7 @@ public class Coordinator extends AbstractLifecycleComponent implements Discovery
         return new PreVoteResponse(
             getCurrentTerm(),
             coordinationState.get().getLastAcceptedTerm(),
-            coordinationState.get().getLastAcceptedState().getVersionOrMetadataVersion()
+            coordinationState.get().getLastAcceptedState().version()
         );
     }
 
@@ -888,7 +893,7 @@ public class Coordinator extends AbstractLifecycleComponent implements Discovery
             coordinationState.set(new CoordinationState(getLocalNode(), persistedStateRegistry, electionStrategy, settings));
             peerFinder.setCurrentTerm(getCurrentTerm());
             configuredHostsResolver.start();
-            final ClusterState lastAcceptedState = coordinationState.get().getLastAcceptedState();
+            final ClusterState lastAcceptedState = getClusterStateFromCoordinationData(coordinationState.get().getLastAcceptedState());
             if (lastAcceptedState.metadata().clusterUUIDCommitted()) {
                 logger.info("cluster UUID [{}]", lastAcceptedState.metadata().clusterUUID());
             }
@@ -1008,16 +1013,16 @@ public class Coordinator extends AbstractLifecycleComponent implements Discovery
                     // but publication has not started yet
                     assert followersChecker.getKnownFollowers().isEmpty() : followersChecker.getKnownFollowers();
                 } else {
-                    final ClusterState lastPublishedState;
+                    final DiscoveryNodes nodes;
                     if (activePublication) {
                         // active publication in progress: followersChecker is up-to-date with nodes that we're actively publishing to
-                        lastPublishedState = currentPublication.get().publishedState();
+                        nodes = currentPublication.get().publishedState().nodes();
                     } else {
                         // no active publication: followersChecker is up-to-date with the nodes of the latest publication
-                        lastPublishedState = coordinationState.get().getLastAcceptedState();
+                        nodes = coordinationState.get().getLastAcceptedState().nodes();
                     }
                     final Set<DiscoveryNode> lastPublishedNodes = new HashSet<>();
-                    lastPublishedState.nodes().forEach(lastPublishedNodes::add);
+                    nodes.forEach(lastPublishedNodes::add);
                     assert lastPublishedNodes.remove(getLocalNode()); // followersChecker excludes local node
                     assert lastPublishedNodes.equals(followersChecker.getKnownFollowers()) : lastPublishedNodes
                         + " != "
@@ -1278,7 +1283,7 @@ public class Coordinator extends AbstractLifecycleComponent implements Discovery
 
     public ClusterState getLastAcceptedState() {
         synchronized (mutex) {
-            return coordinationState.get().getLastAcceptedState();
+            return getClusterStateFromCoordinationData(coordinationState.get().getLastAcceptedState());
         }
     }
 
@@ -1298,13 +1303,13 @@ public class Coordinator extends AbstractLifecycleComponent implements Discovery
         synchronized (mutex) {
             // expose last accepted cluster state as base state upon which the cluster_manager service
             // speculatively calculates the next cluster state update
-            final ClusterState clusterState = coordinationState.get().getLastAcceptedState();
-            if (mode != Mode.LEADER || clusterState.term() != getCurrentTerm()) {
+            final CoordinationStateInterface.CoordinationData coordinationData = coordinationState.get().getLastAcceptedState();
+            if (mode != Mode.LEADER || coordinationData.term() != getCurrentTerm()) {
                 // the cluster-manager service checks if the local node is the cluster-manager node in order to fail execution of the state
                 // update early
-                return clusterStateWithNoClusterManagerBlock(clusterState);
+                return clusterStateWithNoClusterManagerBlock(getClusterStateFromCoordinationData(coordinationData));
             }
-            return clusterState;
+            return getClusterStateFromCoordinationData(coordinationData);
         }
     }
 
@@ -1419,7 +1424,9 @@ public class Coordinator extends AbstractLifecycleComponent implements Discovery
                         JsonXContent.jsonXContent,
                         Strings.toString(
                             MediaTypeRegistry.JSON,
-                            clusterStateWithNoClusterManagerBlock(coordinationState.get().getLastAcceptedState())
+                            clusterStateWithNoClusterManagerBlock(
+                                getClusterStateFromCoordinationData(coordinationState.get().getLastAcceptedState())
+                            )
                         ),
                         false
                     )
@@ -1427,7 +1434,9 @@ public class Coordinator extends AbstractLifecycleComponent implements Discovery
                     + " vs "
                     + Strings.toString(
                         MediaTypeRegistry.JSON,
-                        clusterStateWithNoClusterManagerBlock(coordinationState.get().getLastAcceptedState())
+                        clusterStateWithNoClusterManagerBlock(
+                            getClusterStateFromCoordinationData(coordinationState.get().getLastAcceptedState())
+                        )
                     );
         return true;
     }
@@ -1555,7 +1564,9 @@ public class Coordinator extends AbstractLifecycleComponent implements Discovery
             public void run() {
                 synchronized (mutex) {
                     if (mode == Mode.CANDIDATE) {
-                        final ClusterState lastAcceptedState = coordinationState.get().getLastAcceptedState();
+                        final ClusterState lastAcceptedState = getClusterStateFromCoordinationData(
+                            coordinationState.get().getLastAcceptedState()
+                        );
 
                         if (localNodeMayWinElection(lastAcceptedState) == false) {
                             logger.trace("skip prevoting as local node may not win election: {}", lastAcceptedState.coordinationMetadata());

@@ -222,7 +222,7 @@ protobuf {
 }
 
 tasks.named("processResources").configure {
-    dependsOn generateModulesList, generatePluginsList
+    dependsOn generateModulesList //, generatePluginsList
 }
 
 tasks.named("thirdPartyAudit").configure {

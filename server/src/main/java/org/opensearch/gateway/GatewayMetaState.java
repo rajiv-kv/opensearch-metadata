@@ -445,7 +445,7 @@ public class GatewayMetaState implements Closeable {
 
         private final Object mutex = new Object();
 
-        AsyncLucenePersistedState(Settings settings, ThreadPool threadPool, PersistedState persistedState) {
+        AsyncLucenePersistedState(Settings settings, ThreadPool threadPool, PersistedState<ClusterState> persistedState) {
             super(persistedState.getCurrentTerm(), persistedState.getLastAcceptedState());
             final String nodeName = Objects.requireNonNull(Node.NODE_NAME_SETTING.get(settings));
             threadPoolExecutor = OpenSearchExecutors.newFixed(
@@ -488,6 +488,11 @@ public class GatewayMetaState implements Closeable {
                     }
                 }
             }
+        }
+
+        @Override
+        public ClusterState getLastAcceptedState() {
+            return super.getLastAcceptedState();
         }
 
         private void scheduleUpdate() {
@@ -572,7 +577,7 @@ public class GatewayMetaState implements Closeable {
     /**
      * Encapsulates the incremental writing of metadata to a {@link PersistedClusterStateService.Writer}.
      */
-    static class LucenePersistedState implements PersistedState {
+    static class LucenePersistedState implements PersistedState<ClusterState> {
 
         private long currentTerm;
         private ClusterState lastAcceptedState;
@@ -703,7 +708,7 @@ public class GatewayMetaState implements Closeable {
     /**
      * Encapsulates the writing of metadata to a remote store using {@link RemoteClusterStateService}.
      */
-    public static class RemotePersistedState implements PersistedState {
+    public static class RemotePersistedState implements PersistedState<ClusterState> {
 
         private static final Logger logger = LogManager.getLogger(RemotePersistedState.class);
 

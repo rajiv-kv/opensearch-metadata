@@ -851,8 +851,8 @@ public class AbstractCoordinatorTestCase extends OpenSearchTestCase {
             clusterNodes.forEach(ClusterNode::close);
         }
 
-        class MockPersistedState implements CoordinationState.PersistedState {
-            private final CoordinationState.PersistedState delegate;
+        class MockPersistedState implements CoordinationState.PersistedState<ClusterState> {
+            private final CoordinationState.PersistedState<ClusterState> delegate;
             private final NodeEnvironment nodeEnvironment;
 
             private MockGatewayMetaState mockGatewayMetaState;

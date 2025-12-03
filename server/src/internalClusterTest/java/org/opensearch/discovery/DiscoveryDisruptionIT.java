@@ -317,7 +317,8 @@ public class DiscoveryDisruptionIT extends AbstractDisruptionTestCase {
             String randomNode = nonClusterManagerNodes.get(Randomness.get().nextInt(nonClusterManagerNodes.size()));
             PersistedStateRegistry registry = internalCluster().getInstance(PersistedStateRegistry.class, randomNode);
 
-            ClusterState state = registry.getPersistedState(PersistedStateRegistry.PersistedStateType.LOCAL).getLastAcceptedState();
+            ClusterState state = (ClusterState) registry.getPersistedState(PersistedStateRegistry.PersistedStateType.LOCAL)
+                .getLastAcceptedState();
             RepositoriesMetadata repositoriesMetadata = state.metadata().custom(RepositoriesMetadata.TYPE);
             Boolean isRemoteStateRepoConfigured = Boolean.FALSE;
             Boolean isRemoteRoutingTableRepoConfigured = Boolean.FALSE;

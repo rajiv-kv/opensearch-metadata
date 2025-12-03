@@ -90,7 +90,7 @@ allprojects {
 // level while for others (like server module) we may want to have it at "parameter" level.
 // Currently everything is configured at parameter level (strictest).
 configure([
-  project(":benchmarks"),
+/*  project(":benchmarks"),
   project(":build-tools"),
   project(":build-tools:reaper"),
   project(":client:benchmark"),
@@ -173,7 +173,7 @@ configure([
   project(":test:fixtures:old-elasticsearch"),
   project(":test:fixtures:s3-fixture"),
   project(":test:framework"),
-  project(":test:logger-usage")
+  project(":test:logger-usage")*/
 ]) {
   project.tasks.withType(MissingJavadocTask) {
     isExcluded = true

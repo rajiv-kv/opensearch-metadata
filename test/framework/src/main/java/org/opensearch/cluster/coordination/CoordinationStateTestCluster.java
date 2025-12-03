@@ -193,7 +193,7 @@ public class CoordinationStateTestCluster {
         }
 
         void setInitialState(CoordinationMetadata.VotingConfiguration initialConfig, long initialValue) {
-            final ClusterState.Builder builder = ClusterState.builder(state.getLastAcceptedState());
+            final ClusterState.Builder builder = ClusterState.builder((ClusterState) state.getLastAcceptedState());
             builder.metadata(
                 Metadata.builder()
                     .coordinationMetadata(
@@ -343,7 +343,7 @@ public class CoordinationStateTestCluster {
         // unique cluster state per (term, version) pair
         messages.stream()
             .filter(m -> m.payload instanceof PublishRequest)
-            .map(m -> ((PublishRequest) m.payload).getAcceptedState())
+            .map(m -> (ClusterState) ((PublishRequest) m.payload).getAcceptedState())
             .collect(Collectors.groupingBy(ClusterState::term))
             .forEach((term, clusterStates) -> {
                 clusterStates.stream().collect(Collectors.groupingBy(ClusterState::version)).forEach((version, clusterStates1) -> {

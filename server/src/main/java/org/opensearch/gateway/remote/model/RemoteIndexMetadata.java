@@ -99,7 +99,7 @@ public class RemoteIndexMetadata extends AbstractClusterMetadataWriteableBlobEnt
     }
 
     @Override
-    public BlobPath getPrefixedPath(BlobPath blobPath) {
+    public String getPrefixedPath(String blobPath) {
         if (pathType == null) {
             return blobPath;
         }
@@ -107,11 +107,11 @@ public class RemoteIndexMetadata extends AbstractClusterMetadataWriteableBlobEnt
         return pathType.path(
             RemoteStorePathStrategy.BasePathInput.builder()
                 .fixedPrefix(fixedPrefix)
-                .basePath(blobPath)
+                .basePath(BlobPath.cleanPath().add(blobPath))
                 .indexUUID(indexMetadata.getIndexUUID())
                 .build(),
             pathHashAlgo
-        );
+        ).buildAsString();
     }
 
     @Override
